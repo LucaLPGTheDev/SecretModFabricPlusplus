@@ -6,6 +6,7 @@ import java.util.Set;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.minecraft.block.Blocks;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.entity.projectile.ArrowEntity;
@@ -56,7 +57,7 @@ public final class FabricPlusPlusClient implements ClientModInitializer {
             return;
         }
 
-        // Do not process arrows that were already in the world when enabled.
+        // Ignore arrows that were already present when the feature was enabled.
         if (client.world != null && client.player != null) {
             handledArrowIds.clear();
             for (ArrowEntity arrow : client.world.getEntitiesByClass(
@@ -80,14 +81,10 @@ public final class FabricPlusPlusClient implements ClientModInitializer {
             if (handledArrowIds.contains(arrow.getId())) continue;
             if (!arrow.isOnGround() || arrow.getVelocity().lengthSquared() > 1.0E-6) continue;
 
-            // The arrow's block position is the replaceable space above the block it landed on.
             BlockPos railPos = arrow.getBlockPos();
             BlockPos supportPos = railPos.down();
-            if (!client.world.getBlockState(railPos).isReplaceable()) {
-                handledArrowIds.add(arrow.getId());
-                continue;
-            }
-            if (client.world.getBlockState(supportPos).isAir()) {
+            if (!client.world.getBlockState(railPos).isReplaceable()
+                    || client.world.getBlockState(supportPos).isAir()) {
                 handledArrowIds.add(arrow.getId());
                 continue;
             }
@@ -103,7 +100,7 @@ public final class FabricPlusPlusClient implements ClientModInitializer {
 
     private void beginRailPlacement(MinecraftClient client, BlockPos railPos,
                                     BlockPos supportPos, int railSlot) {
-        // Switch visibly to the powered rail and leave it selected after placement.
+        // Make the rail selection visible before placing it.
         client.player.getInventory().setSelectedSlot(railSlot);
 
         BlockHitResult supportHit = new BlockHitResult(
@@ -115,7 +112,7 @@ public final class FabricPlusPlusClient implements ClientModInitializer {
         client.interactionManager.interactBlock(client.player, Hand.MAIN_HAND, supportHit);
 
         pendingRailPos = railPos;
-        delayTicks = 1;
+        delayTicks = 2;
     }
 
     private void tickPendingPlacement(MinecraftClient client) {
@@ -126,7 +123,23 @@ public final class FabricPlusPlusClient implements ClientModInitializer {
         }
         if (--delayTicks > 0) return;
 
-        // Keep the powered rail selected; only finish the placement delay.
+        // Only place the chest minecart if the powered rail actually appeared.
+        if (client.world.getBlockState(pendingRailPos).isOf(Blocks.POWERED_RAIL)) {
+            int chestMinecartSlot = findSlot(client, Items.CHEST_MINECART);
+            if (chestMinecartSlot >= 0) {
+                client.player.getInventory().setSelectedSlot(chestMinecartSlot);
+
+                BlockHitResult railHit = new BlockHitResult(
+                        Vec3d.ofCenter(pendingRailPos).add(0.0, 0.5, 0.0),
+                        Direction.UP,
+                        pendingRailPos,
+                        false
+                );
+                client.interactionManager.interactBlock(client.player, Hand.MAIN_HAND, railHit);
+            }
+        }
+
+        // Leave the chest minecart selected if it was available and selected.
         clearPendingPlacement();
     }
 
