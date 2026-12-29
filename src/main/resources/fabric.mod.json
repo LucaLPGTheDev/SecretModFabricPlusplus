@@ -5,9 +5,11 @@
   "name": "Fabric Plus Plus",
   "description": "Fabric Plus Plus",
   "environment": "client",
-  "icon": "assets/fabric_plusplus/icon.png",
+  "icon": "assets/Fabric_PlusPlus/icon (1).png",
   "entrypoints": {
-    "client": ["com.example.fabricplusplus.FabricPlusPlus"]
+    "client": [
+      "com.example.fabricplusplus.FabricPlusPlusClient"
+    ]
   },
   "depends": {
     "fabricloader": ">=0.19.2",
