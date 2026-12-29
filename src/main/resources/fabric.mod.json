@@ -1,38 +1,21 @@
+
 {
-
-"schemaVersion": 1,
-
-"id": "Fabric_plusplus",
-
-"version": "${version}",
-
-"name": "Fabric Plus Plus",
-
-"description": "Performance Mod Like ViaFabric Modified To Make More Space For Memory Ram More Fps ",
-
-"environment": "client",
-
-"entrypoints": {
-
-"client": [
-
-"com.example.fabricplusplus.FabricPlusPlud"
-
-]
-
-},
-
-"depends": {
-
-"fabricloader": ">=0.19.2",
-
-"minecraft": "~1.21.11",
-
-"java": ">=21",
-
-"fabric-api": "*"
-
+  "schemaVersion": 1,
+  "id": "Fabric_plusplus",
+  "version": "${version}",
+  "name": "Fabric Plus Plus",
+  "description": "Performance Mod Like ViaFabric Modified To Make More Space For Memory Ram More FPS",
+  "icon": "assets/Fabric_plusplus/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.example.fabricplusplus.FabricPlusPlud"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.2",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
 }
-
-}
-
