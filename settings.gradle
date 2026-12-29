@@ -1,1 +1,24 @@
+pluginManagement {
+
+repositories {
+
+maven {
+
+name = 'Fabric'
+
+url = 'https://maven.fabricmc.net/'
+
+}
+
+gradlePluginPortal()
+
+mavenCentral()
+
+}
+
+}
+
+
+rootProject.name = 'Fabric_PlusPlus'
+
 
