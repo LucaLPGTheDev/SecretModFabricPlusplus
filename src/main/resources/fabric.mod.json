@@ -1,16 +1,13 @@
-
 {
   "schemaVersion": 1,
-  "id": "Fabric_plusplus",
+  "id": "fabric_plusplus",
   "version": "${version}",
   "name": "Fabric Plus Plus",
-  "description": "Performance Mod Like ViaFabric Modified To Make More Space For Memory Ram More FPS",
-  "icon": "assets/Fabric_plusplus/icon.png",
+  "description": "Fabric Plus Plus",
   "environment": "client",
+  "icon": "assets/fabric_plusplus/icon.png",
   "entrypoints": {
-    "client": [
-      "com.example.fabricplusplus.FabricPlusPlud"
-    ]
+    "client": ["com.example.fabricplusplus.FabricPlusPlus"]
   },
   "depends": {
     "fabricloader": ">=0.19.2",
