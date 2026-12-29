@@ -123,11 +123,11 @@ public final class FabricPlusPlusClient implements ClientModInitializer {
         }
         if (--delayTicks > 0) return;
 
-        // Only place the chest minecart if the powered rail actually appeared.
+        // Only place the TNT if the powered rail actually appeared.
         if (client.world.getBlockState(pendingRailPos).isOf(Blocks.POWERED_RAIL)) {
-            int chestMinecartSlot = findSlot(client, Items.CHEST_MINECART);
-            if (chestMinecartSlot >= 0) {
-                client.player.getInventory().setSelectedSlot(chestMinecartSlot);
+            int tntSlot = findSlot(client, Items.TNT);
+            if (tntSlot >= 0) {
+                client.player.getInventory().setSelectedSlot(tntSlot);
 
                 BlockHitResult railHit = new BlockHitResult(
                         Vec3d.ofCenter(pendingRailPos).add(0.0, 0.5, 0.0),
@@ -139,7 +139,7 @@ public final class FabricPlusPlusClient implements ClientModInitializer {
             }
         }
 
-        // Leave the chest minecart selected if it was available and selected.
+        // Leave the TNT selected if it was available and selected.
         clearPendingPlacement();
     }
 
