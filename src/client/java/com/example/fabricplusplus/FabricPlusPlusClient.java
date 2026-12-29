@@ -25,7 +25,6 @@ public final class FabricPlusPlusClient implements ClientModInitializer {
     private final Set<Integer> handledArrowIds = new HashSet<>();
     private boolean enabled;
     private BlockPos pendingRailPos;
-    private int previousSlot;
     private int delayTicks;
 
     @Override
@@ -53,9 +52,6 @@ public final class FabricPlusPlusClient implements ClientModInitializer {
         enabled = !enabled;
 
         if (!enabled) {
-            if (client.player != null && pendingRailPos != null) {
-                client.player.getInventory().setSelectedSlot(previousSlot);
-            }
             clearPendingPlacement();
             return;
         }
@@ -107,7 +103,7 @@ public final class FabricPlusPlusClient implements ClientModInitializer {
 
     private void beginRailPlacement(MinecraftClient client, BlockPos railPos,
                                     BlockPos supportPos, int railSlot) {
-        previousSlot = client.player.getInventory().getSelectedSlot();
+        // Switch visibly to the powered rail and leave it selected after placement.
         client.player.getInventory().setSelectedSlot(railSlot);
 
         BlockHitResult supportHit = new BlockHitResult(
@@ -130,8 +126,7 @@ public final class FabricPlusPlusClient implements ClientModInitializer {
         }
         if (--delayTicks > 0) return;
 
-        // Restore the player's selected slot after the placement interaction is sent.
-        client.player.getInventory().setSelectedSlot(previousSlot);
+        // Keep the powered rail selected; only finish the placement delay.
         clearPendingPlacement();
     }
 
