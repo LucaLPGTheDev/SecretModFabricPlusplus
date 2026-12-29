@@ -25,10 +25,8 @@ public final class FabricPlusPlusClient implements ClientModInitializer {
     private final Set<Integer> handledArrowIds = new HashSet<>();
     private boolean enabled;
     private BlockPos pendingRailPos;
-    private int cartSlot;
     private int previousSlot;
     private int delayTicks;
-    private boolean placingCart;
 
     @Override
     public void onInitializeClient() {
@@ -44,7 +42,7 @@ public final class FabricPlusPlusClient implements ClientModInitializer {
             }
 
             if (!enabled) return;
-            tickPendingAction(client);
+            tickPendingPlacement(client);
             if (pendingRailPos == null) {
                 detectLandedArrows(client);
             }
@@ -58,11 +56,11 @@ public final class FabricPlusPlusClient implements ClientModInitializer {
             if (client.player != null && pendingRailPos != null) {
                 client.player.getInventory().setSelectedSlot(previousSlot);
             }
-            clearPendingAction();
+            clearPendingPlacement();
             return;
         }
 
-        // Ignore arrows that were already sitting in the world when the feature was enabled.
+        // Do not process arrows that were already in the world when enabled.
         if (client.world != null && client.player != null) {
             handledArrowIds.clear();
             for (ArrowEntity arrow : client.world.getEntitiesByClass(
@@ -84,30 +82,34 @@ public final class FabricPlusPlusClient implements ClientModInitializer {
                 arrow -> arrow.getOwner() == client.player
         )) {
             if (handledArrowIds.contains(arrow.getId())) continue;
+            if (!arrow.isOnGround() || arrow.getVelocity().lengthSquared() > 1.0E-6) continue;
 
-            // A stationary arrow has finished travelling and may have hit a block.
-            if (arrow.getVelocity().lengthSquared() > 1.0E-6) continue;
-
-            BlockPos targetRailPos = arrow.getBlockPos();
-            if (!client.world.getBlockState(targetRailPos).isReplaceable()) continue;
+            // The arrow's block position is the replaceable space above the block it landed on.
+            BlockPos railPos = arrow.getBlockPos();
+            BlockPos supportPos = railPos.down();
+            if (!client.world.getBlockState(railPos).isReplaceable()) {
+                handledArrowIds.add(arrow.getId());
+                continue;
+            }
+            if (client.world.getBlockState(supportPos).isAir()) {
+                handledArrowIds.add(arrow.getId());
+                continue;
+            }
 
             int railSlot = findSlot(client, Items.POWERED_RAIL);
-            int foundCartSlot = findSlot(client, Items.TNT_MINECART);
-            if (railSlot < 0 || foundCartSlot < 0) return;
+            if (railSlot < 0) return;
 
             handledArrowIds.add(arrow.getId());
-            beginPlacement(client, targetRailPos, railSlot, foundCartSlot);
+            beginRailPlacement(client, railPos, supportPos, railSlot);
             return;
         }
     }
 
-    private void beginPlacement(MinecraftClient client, BlockPos targetRailPos,
-                                int railSlot, int foundCartSlot) {
-        BlockPos supportPos = targetRailPos.down();
+    private void beginRailPlacement(MinecraftClient client, BlockPos railPos,
+                                    BlockPos supportPos, int railSlot) {
         previousSlot = client.player.getInventory().getSelectedSlot();
-        cartSlot = foundCartSlot;
-
         client.player.getInventory().setSelectedSlot(railSlot);
+
         BlockHitResult supportHit = new BlockHitResult(
                 Vec3d.ofCenter(supportPos).add(0.0, 0.5, 0.0),
                 Direction.UP,
@@ -116,36 +118,26 @@ public final class FabricPlusPlusClient implements ClientModInitializer {
         );
         client.interactionManager.interactBlock(client.player, Hand.MAIN_HAND, supportHit);
 
-        pendingRailPos = targetRailPos;
+        pendingRailPos = railPos;
         delayTicks = 1;
-        placingCart = true;
     }
 
-    private void tickPendingAction(MinecraftClient client) {
+    private void tickPendingPlacement(MinecraftClient client) {
         if (pendingRailPos == null) return;
-        if (client.player == null || client.interactionManager == null) {
-            clearPendingAction();
+        if (client.player == null || client.interactionManager == null || client.world == null) {
+            clearPendingPlacement();
             return;
         }
         if (--delayTicks > 0) return;
 
-        if (placingCart) {
-            client.player.getInventory().setSelectedSlot(cartSlot);
-            BlockHitResult onRail = new BlockHitResult(
-                    Vec3d.ofCenter(pendingRailPos), Direction.UP, pendingRailPos, false);
-            client.interactionManager.interactBlock(client.player, Hand.MAIN_HAND, onRail);
-            placingCart = false;
-            delayTicks = 1;
-        } else {
-            client.player.getInventory().setSelectedSlot(previousSlot);
-            clearPendingAction();
-        }
+        // Restore the player's selected slot after the placement interaction is sent.
+        client.player.getInventory().setSelectedSlot(previousSlot);
+        clearPendingPlacement();
     }
 
-    private void clearPendingAction() {
+    private void clearPendingPlacement() {
         pendingRailPos = null;
         delayTicks = 0;
-        placingCart = false;
     }
 
     private int findSlot(MinecraftClient client, Item item) {
