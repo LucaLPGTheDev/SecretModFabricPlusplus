@@ -1,24 +1,17 @@
+
 pluginManagement {
+    repositories {
+        maven {
+            name = 'Fabric'
+            url = 'https://maven.fabricmc.net/'
+        }
+        gradlePluginPortal()
+        mavenCentral()
+    }
 
-repositories {
-
-maven {
-
-name = 'Fabric'
-
-url = 'https://maven.fabricmc.net/'
-
+    plugins {
+        id 'fabric-loom' version "${loom_version}"
+    }
 }
-
-gradlePluginPortal()
-
-mavenCentral()
-
-}
-
-}
-
 
 rootProject.name = 'Fabric_PlusPlus'
-
-
