@@ -1,4 +1,3 @@
-
 plugins {
     id 'fabric-loom' version '1.14-SNAPSHOT'
     id 'maven-publish'
@@ -23,7 +22,7 @@ loom {
     splitEnvironmentSourceSets()
 
     mods {
-        "Fabric_plusplus" {
+        "fabric_plusplus" {
             sourceSet sourceSets.main
             sourceSet sourceSets.client
         }
