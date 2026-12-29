@@ -1,54 +1,35 @@
-plugins {
-    id 'fabric-loom' version '1.14-SNAPSHOT'
-    id 'maven-publish'
-}
 
-version = project.mod_version
-group = project.maven_group
+name: Build Fabric Plus Plus
 
-base {
-    archivesName = project.archives_base_name
-}
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
 
-repositories {
-    maven {
-        name = 'Fabric'
-        url = 'https://maven.fabricmc.net/'
-    }
-    mavenCentral()
-}
+jobs:
+  build:
+    runs-on: ubuntu-latest
 
-loom {
-    splitEnvironmentSourceSets()
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-    mods {
-        "fabric_plusplus" {
-            sourceSet sourceSets.main
-            sourceSet sourceSets.client
-        }
-    }
-}
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
 
-dependencies {
-    minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
 
-    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
-    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
-}
+      - name: Build mod
+        run: gradle clean build
 
-processResources {
-    inputs.property 'version', project.version
-
-    filesMatching('fabric.mod.json') {
-        expand 'version': project.version
-    }
-}
-
-java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(21)
-    }
-
-    withSourcesJar()
-}
+      - name: Upload JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: Fabric-Plus-Plus
+          path: build/libs/*.jar
+          if-no-files-found: error
