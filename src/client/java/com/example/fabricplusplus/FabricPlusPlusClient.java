@@ -46,7 +46,7 @@ public final class FabricPlusPlusClient implements ClientModInitializer {
         if (!(client.crosshairTarget instanceof BlockHitResult hit)
                 || hit.getType() != HitResult.Type.BLOCK) return;
 
-        int railSlot = findSlot(client, Items.RAIL);
+        int railSlot = findSlot(client, Items.POWERED_RAIL);
         int foundCartSlot = findSlot(client, Items.TNT_MINECART);
         int foundBowSlot = findSlot(client, Items.BOW);
         if (railSlot < 0 || foundCartSlot < 0 || foundBowSlot < 0) return;
